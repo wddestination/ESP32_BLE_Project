@@ -1,0 +1,6 @@
+build/
+sdkconfig.old
+*.swp
+*.swo
+.DS_Store
+Thumbs.db

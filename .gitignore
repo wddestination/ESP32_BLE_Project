@@ -1,0 +1,27 @@
+# === Android ===
+ESP32Sensor/.gradle/
+ESP32Sensor/build/
+ESP32Sensor/app/build/
+ESP32Sensor/local.properties
+ESP32Sensor/*.apk
+*.apk
+
+# === ESP32 IDF ===
+ESP32_Firmware/build/
+ESP32_Firmware/sdkconfig
+ESP32_Firmware/sdkconfig.old
+ESP32_Firmware/dependencies.lock
+ESP32_Firmware/.vscode/
+ESP32_Firmware/.clangd
+ESP32_Firmware/managed_components/
+
+# === Root temp files ===
+*.zip
+*.bat
+*.tmp
+项目文件书.txt
+setup_sdk.bat
+
+# === OS ===
+.DS_Store
+Thumbs.db
