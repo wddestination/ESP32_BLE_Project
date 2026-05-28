@@ -23,7 +23,7 @@ import java.util.UUID
 
 class MainActivity : AppCompatActivity() {
 
-    private val SERVICE_UUID = UUID.fromString("0000ff00-0000-1000-8000-00805f9b34fb")
+    private val SERVICE_UUID = UUID.fromString("000000ff-0000-1000-8000-00805f9b34fb")
     private val CHAR_TX_UUID = UUID.fromString("0000ff01-0000-1000-8000-00805f9b34fb")
     private val CCCD_UUID = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb")
 
