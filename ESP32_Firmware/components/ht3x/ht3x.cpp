@@ -24,7 +24,7 @@ bool HT3X_GetData(float *temperatur, float *humidity)
         return false; // 拿不到就在1秒后放弃
     }
 
-    // 发送测试数据
+    // 发送测量指令（持锁期间只做 I2C 通信）
     uint8_t cmd[2] = {0x2C, 0x06}; // 单次测量，高精度
     i2c_cmd_handle_t handle = i2c_cmd_link_create();
     i2c_master_start(handle);
@@ -34,9 +34,14 @@ bool HT3X_GetData(float *temperatur, float *humidity)
     i2c_master_cmd_begin(I2C_NUM_0, handle, pdMS_TO_TICKS(100));
     i2c_cmd_link_delete(handle);
 
-    vTaskDelay(pdMS_TO_TICKS(80)); // 等待测量完成
+    xSemaphoreGive(s_i2c_mutex); // 先释放锁，等待期间让 OLED 能用 I2C
 
-    // 读取6字节数据
+    vTaskDelay(pdMS_TO_TICKS(80)); // 等待测量完成（不持锁）
+
+    // 读取6字节数据（重新拿锁）
+    if (xSemaphoreTake(s_i2c_mutex, pdMS_TO_TICKS(1000)) != pdTRUE)
+        return false;
+
     uint8_t data[6] = {0};
     handle = i2c_cmd_link_create();
     i2c_master_start(handle);

@@ -140,7 +140,21 @@ static void gatts_event_handler(esp_gatts_cb_event_t event, esp_gatt_if_t gatts_
                 }
                 else if (param->write.handle != s_cccd_handle)
                 {
-                    printf("收到指令: %.*s\n", param->write.len, param->write.value);
+                    // 解析舵机角度指令
+                    char buf[16] = {0};
+                    int len = param->write.len < 15 ? param->write.len : 15;
+                    memcpy(buf, param->write.value, len);
+                    int angle = atoi(buf);
+                    if (angle >= 0 && angle <= 180)
+                    {
+                        extern QueueHandle_t xServoQueue;
+                        xQueueSend(xServoQueue, &angle, 0);
+                        printf("BLE指令: 舵机转到 %d 度\n", angle);
+                    }
+                    else
+                    {
+                        printf("收到未知指令: %.*s\n", param->write.len, param->write.value);
+                    }
                 }
             }
 

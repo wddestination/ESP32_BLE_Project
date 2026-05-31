@@ -173,15 +173,7 @@ void Oled_Init(SemaphoreHandle_t mutex)
 {
     s_i2c_mutex = mutex;
 
-    i2c_config_t conf = {};
-    conf.mode = I2C_MODE_MASTER;
-    conf.sda_io_num = OLED_SDA_PIN;
-    conf.scl_io_num = OLED_SCL_PIN;
-    conf.sda_pullup_en = GPIO_PULLUP_ENABLE;
-    conf.scl_pullup_en = GPIO_PULLUP_ENABLE;
-    conf.master.clk_speed = 400000;
-    i2c_param_config(I2C_NUM_0, &conf);
-    i2c_driver_install(I2C_NUM_0, I2C_MODE_MASTER, 0, 0, 0);
+    // I2C 驱动由 HT3X_Init 统一安装，此处不再重复安装
 
     oled_write_cmd(0xAE);
     oled_write_cmd(0x20);

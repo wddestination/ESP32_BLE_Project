@@ -9,7 +9,9 @@
 #include"ht3x.h"
 #include"security.h"
 #include<ble_service.h>
-
+#include"json_test.h"
+#include"http_post.h"
+#include"wifi_connect.h"
 
 QueueHandle_t xServoQueue;
 QueueHandle_t xDistanceQueue;
@@ -179,7 +181,7 @@ extern "C" void app_main()
     Led_Init();
     Button_Init();
     Servo_Init();
-    
+    wifi_connect_init();
 
     xI2CMutex      = xSemaphoreCreateMutex();
     xServoQueue = xQueueCreate(5, sizeof(int));
@@ -208,7 +210,7 @@ extern "C" void app_main()
 
     while (1)
     {
-        
+        test_json();
         vTaskDelay(pdMS_TO_TICKS(500));
     }
 }
