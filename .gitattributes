@@ -1,0 +1,4 @@
+ESP32Sensor/gradlew text eol=lf
+ESP32Sensor/gradlew.bat text eol=crlf
+ESP32Sensor/gradle/wrapper/LICENSE.gradle.txt -text whitespace=-blank-at-eol
+ESP32Sensor/gradle/wrapper/NOTICE.gradle.txt -text

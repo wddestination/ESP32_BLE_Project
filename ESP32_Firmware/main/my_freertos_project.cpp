@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include "sdkconfig.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "gpio_devices.h"
@@ -181,7 +182,9 @@ extern "C" void app_main()
     Led_Init();
     Button_Init();
     Servo_Init();
+#ifdef CONFIG_SENSOR_ENABLE_WIFI
     wifi_connect_init();
+#endif
 
     xI2CMutex      = xSemaphoreCreateMutex();
     xServoQueue = xQueueCreate(5, sizeof(int));
@@ -208,9 +211,10 @@ extern "C" void app_main()
     // angle = 180;
     // xQueueSend(xServoQueue, &angle, portMAX_DELAY);
 
-    while (1)
-    {
+#ifdef CONFIG_SENSOR_ENABLE_WIFI
+    while (1) {
         test_json();
         vTaskDelay(pdMS_TO_TICKS(500));
     }
+#endif
 }

@@ -1,0 +1,19 @@
+menu "ESP32 Sensor demo"
+config SENSOR_ENABLE_WIFI
+    bool "Enable optional Wi-Fi diagnostics"
+    default n
+    help
+        The BLE sensor demo works without Wi-Fi. Enable this only to test network diagnostics.
+
+if SENSOR_ENABLE_WIFI
+config SENSOR_WIFI_SSID
+    string "Wi-Fi SSID"
+    default ""
+config SENSOR_WIFI_PASSWORD
+    string "Wi-Fi password"
+    default ""
+config SENSOR_HTTP_URL
+    string "HTTP test URL (optional)"
+    default ""
+endif
+endmenu

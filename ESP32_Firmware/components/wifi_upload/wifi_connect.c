@@ -1,4 +1,5 @@
 #include <string.h>
+#include "sdkconfig.h"
 #include "esp_wifi.h"
 #include "esp_event.h"
 #include "esp_log.h"
@@ -7,9 +8,9 @@
 #include "freertos/event_groups.h"
 #include "wifi_connect.h"
 
-// 填你自己的 WiFi 名和密码
-#define WIFI_SSID "hello223"
-#define WIFI_PASS "12345678"
+#ifdef CONFIG_SENSOR_ENABLE_WIFI
+#define WIFI_SSID CONFIG_SENSOR_WIFI_SSID
+#define WIFI_PASS CONFIG_SENSOR_WIFI_PASSWORD
 
 static const char *TAG = "wifi";
 static EventGroupHandle_t wifi_event_group;
@@ -30,6 +31,11 @@ static void event_handler(void *arg, esp_event_base_t event_base,
 
 void wifi_connect_init(void)
 {
+    if (WIFI_SSID[0] == '\0') {
+        ESP_LOGW(TAG, "未配置 Wi-Fi，继续启动 BLE");
+        return;
+    }
+
     // 1. 初始化 NVS（WiFi需要用到）
     nvs_flash_init();
 
@@ -61,9 +67,13 @@ void wifi_connect_init(void)
     esp_wifi_start();
     esp_wifi_connect();
 
-    // 7. 阻塞等待，直到连接成功拿到 IP
-    ESP_LOGI(TAG, "等待WiFi连接...");
-    xEventGroupWaitBits(wifi_event_group, WIFI_CONNECTED_BIT,
-                        false, true, portMAX_DELAY);
-    ESP_LOGI(TAG, "WiFi连接成功！");
+    // Never make the BLE demo wait indefinitely for a network.
+    EventBits_t bits = xEventGroupWaitBits(wifi_event_group, WIFI_CONNECTED_BIT,
+                                             pdFALSE, pdTRUE, pdMS_TO_TICKS(5000));
+    if (!(bits & WIFI_CONNECTED_BIT)) {
+        ESP_LOGW(TAG, "Wi-Fi 连接等待超时，继续启动 BLE");
+    }
 }
+#else
+void wifi_connect_init(void) {}
+#endif

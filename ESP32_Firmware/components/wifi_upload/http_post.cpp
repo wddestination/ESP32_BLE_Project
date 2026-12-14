@@ -1,14 +1,18 @@
 #include <string.h>
+#include "sdkconfig.h"
 #include "esp_http_client.h"
 #include "esp_log.h"
 #include "http_post.h"
 
 static const char *TAG = "http";
 
-#define SERVER_URL "http://192.168.1.103:5000/data"
+#ifdef CONFIG_SENSOR_ENABLE_WIFI
+#define SERVER_URL CONFIG_SENSOR_HTTP_URL
 
 void http_post_json(const char *json_str)
 {
+    if (!json_str || SERVER_URL[0] == '\0') return;
+
     esp_http_client_config_t config = {};
     config.url    = SERVER_URL;
     config.method = HTTP_METHOD_POST;
@@ -29,3 +33,6 @@ void http_post_json(const char *json_str)
 
     esp_http_client_cleanup(client);
 }
+#else
+void http_post_json(const char *json_str) { (void)json_str; }
+#endif

@@ -25,3 +25,7 @@ setup_sdk.bat
 # === OS ===
 .DS_Store
 Thumbs.db
+
+# Keep the Android build wrapper and ignore local scratch caches.
+!/ESP32Sensor/gradlew.bat
+/.local-*/
