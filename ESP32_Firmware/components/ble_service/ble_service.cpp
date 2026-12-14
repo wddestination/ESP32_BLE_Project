@@ -5,6 +5,7 @@
 #include "esp_bt.h"
 #include "esp_gap_ble_api.h"
 #include "esp_gatts_api.h"
+#include "esp_gatt_common_api.h"
 #include "esp_bt_main.h"
 #include "esp_log.h"
 #include <stdio.h>
@@ -177,6 +178,10 @@ void BLE_Init()
     esp_bt_controller_enable(ESP_BT_MODE_BLE);
     esp_bluedroid_init();
     esp_bluedroid_enable();
+    esp_err_t mtu_result = esp_ble_gatt_set_local_mtu(64);
+    if (mtu_result != ESP_OK) {
+        ESP_LOGW(TAG, "BLE MTU configuration failed: %s", esp_err_to_name(mtu_result));
+    }
     esp_ble_gatts_register_callback(gatts_event_handler);
     esp_ble_gap_register_callback(gap_event_handler);
     esp_ble_gatts_app_register(0);

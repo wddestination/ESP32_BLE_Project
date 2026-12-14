@@ -30,6 +30,8 @@ class MainActivity : AppCompatActivity() {
     private var bluetoothAdapter: BluetoothAdapter? = null
     private var bluetoothGatt: BluetoothGatt? = null
     private var txCharacteristic: BluetoothGattCharacteristic? = null
+    // Access only on the main handler, once per live connection.
+    private var serviceDiscoveryGatt: BluetoothGatt? = null
     private var isConnected = false
     private var isScanning = false
     private val handler = Handler(Looper.getMainLooper())
@@ -228,6 +230,20 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun startServiceDiscovery(gatt: BluetoothGatt) {
+        if (gatt !== bluetoothGatt || serviceDiscoveryGatt === gatt) return
+        updateStatus("发现服务中...")
+        try {
+            if (gatt.discoverServices()) {
+                serviceDiscoveryGatt = gatt
+            } else {
+                appendLog("无法启动服务发现")
+            }
+        } catch (_: SecurityException) {
+            appendLog("无法发现服务：权限不足")
+        }
+    }
+
     private val gattCallback = object : BluetoothGattCallback() {
 
         override fun onConnectionStateChange(gatt: BluetoothGatt, status: Int, newState: Int) {
@@ -235,8 +251,16 @@ class MainActivity : AppCompatActivity() {
 
             if (newState == BluetoothProfile.STATE_CONNECTED) {
                 if (status == BluetoothGatt.GATT_SUCCESS) {
-                    handler.post { updateStatus("发现服务中...") }
-                    try { gatt.discoverServices() } catch (_: SecurityException) {}
+                    handler.post {
+                        if (gatt !== bluetoothGatt) return@post
+                        serviceDiscoveryGatt = null
+                        val requested = try { gatt.requestMtu(64) } catch (_: SecurityException) { false }
+                        if (requested) {
+                            handler.postDelayed({ startServiceDiscovery(gatt) }, 2000)
+                        } else {
+                            startServiceDiscovery(gatt)
+                        }
+                    }
                 } else {
                     appendLog("⚠ 连接异常 status=$status, 重试中...")
                     handler.postDelayed({ tryReconnect() }, 1500)
@@ -265,6 +289,14 @@ class MainActivity : AppCompatActivity() {
                     handler.postDelayed({ tryReconnect() }, 2000)
                 }
                 return
+            }
+        }
+
+        override fun onMtuChanged(gatt: BluetoothGatt, mtu: Int, status: Int) {
+            handler.post {
+                if (gatt !== bluetoothGatt) return@post
+                if (status == BluetoothGatt.GATT_SUCCESS) appendLog("BLE MTU: $mtu")
+                startServiceDiscovery(gatt)
             }
         }
 
@@ -368,6 +400,10 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun appendLog(msg: String) {
+        if (Looper.myLooper() != handler.looper) {
+            handler.post { appendLog(msg) }
+            return
+        }
         scanLog.append(msg).append("\n")
         tvScanLog.text = scanLog.toString()
     }
@@ -380,6 +416,7 @@ class MainActivity : AppCompatActivity() {
             bluetoothGatt?.close()
         } catch (_: Exception) {}
         bluetoothGatt = null
+        serviceDiscoveryGatt = null
         targetDevice = null
         isConnected = false
         isScanning = false
