@@ -74,8 +74,6 @@ TX 大约每秒尝试发送一次 UTF-8 CSV，例如 `24.5,58.0,32.1,90,1,0`（�
 
 默认关闭。需要调试时，在 `idf.py menuconfig` 的 **Component config → ESP32 Sensor demo** 设置本地 Wi-Fi。Wi-Fi 等待最多约 5 秒后继续启动 BLE，连接逻辑仍可在后台重连。HTTP 客户端是实验代码，BLE 演示不会自动调用它；串口打印的调试 JSON 也是模拟值。不提交含 Wi-Fi 密码的 `sdkconfig`，不要把真实凭据写进源码。
 
-## 第三方代码与许可
+## 许可
 
-`ESP32_Firmware/components/ssd1306/` 来自 [lexus2k/ssd1306](https://github.com/lexus2k/ssd1306)，保留[原组件许可证](ESP32_Firmware/components/ssd1306/LICENSE)。该许可证不自动覆盖本仓库的自有代码或该组件随附的其他素材。本仓库没有项目级许可证；在确认代码及其他文件的来源、权利和许可前，不应将其视为可自由再分发的开源发布。
-
-Android 项目中的 Gradle Wrapper 来自官方 Gradle 8.5，附有 Gradle 发行版的 [LICENSE](ESP32Sensor/gradle/wrapper/LICENSE.gradle.txt) 和 [NOTICE](ESP32Sensor/gradle/wrapper/NOTICE.gradle.txt)。这些文件不为本项目授予开源许可。
+项目自有源代码按 [MIT 许可证](LICENSE) 发布；第三方代码、字库、Gradle Wrapper 和启动图标不在此授权范围内。详见[第三方许可说明](THIRD_PARTY_NOTICES.md)。
